@@ -187,6 +187,21 @@
       .nav-telemetry-cluster { display: none; }
     }
 
+    @media (max-width: 640px) {
+      .top-navbar { padding: 0 8px; gap: 6px; overflow: hidden; }
+      .vehicle-tag { display: none; }
+      .brand-title { font-size: 0.76rem; }
+      .mqtt-pill { padding: 0 6px; flex-shrink: 0; }
+      #mqttStatusText { display: none; }
+      .nav-actions-cluster { gap: 4px; flex-shrink: 0; }
+      .btn-stealth { padding: 0 7px; font-size: 0.65rem; height: 24px; }
+      #followText, #demoPlayText, #btnToggleCopilot span { display: none; }
+      .kpi-bento-panel { width: calc(100vw - 20px); max-width: 248px; }
+      .map-dock-bottom { width: max-content; max-width: calc(100vw - 16px); padding: 3px 5px; }
+      .btn-dock { padding: 0 7px; font-size: 0.65rem; }
+      .copilot-drawer { width: calc(100vw - 20px); right: 10px; transform: translateX(calc(100vw + 30px)); }
+    }
+
     .telemetry-chip {
       display: flex;
       align-items: center;
