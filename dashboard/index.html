@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>BusMon – Hệ Thống Giám Sát & Viễn Thông Xe Bus Thông Minh</title>
 
   <!-- Typography: Inter & JetBrains Mono for razor-sharp tabular telematics -->
@@ -65,13 +65,15 @@
     }
 
     html, body {
-      width: 100vw;
+      width: 100%;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background-color: var(--bg-pure);
       color: var(--text-main);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
     }
 
     button:focus-visible, input:focus-visible {
@@ -188,18 +190,41 @@
     }
 
     @media (max-width: 640px) {
-      .top-navbar { padding: 0 8px; gap: 6px; overflow: hidden; }
+      .top-navbar { padding: 0 10px; gap: 6px; height: 46px; overflow: hidden; }
       .vehicle-tag { display: none; }
-      .brand-title { font-size: 0.76rem; }
-      .mqtt-pill { padding: 0 6px; flex-shrink: 0; }
+      .brand-title { font-size: 0.82rem; }
+      .mqtt-pill { padding: 0 7px; height: 28px; flex-shrink: 0; }
       #mqttStatusText { display: none; }
-      .nav-actions-cluster { gap: 4px; flex-shrink: 0; }
-      .btn-stealth { padding: 0 7px; font-size: 0.65rem; height: 24px; }
+      .nav-actions-cluster { gap: 6px; flex-shrink: 0; }
+      .btn-stealth { padding: 0 10px; font-size: 0.74rem; height: 32px; min-width: 34px; justify-content: center; }
       #followText, #demoPlayText, #btnToggleCopilot span { display: none; }
-      .kpi-bento-panel { width: calc(100vw - 20px); max-width: 248px; }
-      .map-dock-bottom { width: max-content; max-width: calc(100vw - 16px); padding: 3px 5px; }
-      .btn-dock { padding: 0 7px; font-size: 0.65rem; }
+      .kpi-bento-panel { top: 64px; width: calc(100vw - 20px); max-width: 286px; }
+      .kpi-cell { padding: 9px 11px; }
+      .kpi-card-header { font-size: 0.66rem; }
+      .kpi-big-num { font-size: 1.12rem; }
+      .kpi-submeta { font-size: 0.68rem; }
+      .map-dock-bottom {
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        height: 42px;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        padding: 4px 6px;
+        gap: 4px;
+      }
+      .btn-dock { height: 34px; padding: 0 10px; font-size: 0.72rem; }
+      .route-popover {
+        bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+        width: calc(100vw - 20px);
+        max-width: 340px;
+        padding: 12px;
+      }
+      .btn-micro { padding: 9px 10px; font-size: 0.74rem; min-height: 36px; }
+      .replay-hud-bar { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
       .copilot-drawer { width: calc(100vw - 20px); right: 10px; transform: translateX(calc(100vw + 30px)); }
+      .leaflet-bottom.leaflet-right {
+        bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 8px !important;
+      }
     }
 
     .telemetry-chip {
@@ -971,16 +996,36 @@
     }
 
     /* Custom Leaflet Controls Style */
+    .leaflet-bottom.leaflet-right {
+      z-index: 998 !important;
+      bottom: 14px !important;
+      right: 12px !important;
+    }
     .leaflet-control-layers, .leaflet-control-zoom {
       background: #18181b !important;
       border: 1px solid var(--border-subtle) !important;
       border-radius: var(--radius-md) !important;
       color: var(--text-main) !important;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.5) !important;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.6) !important;
+    }
+    .leaflet-control-layers-toggle {
+      width: 36px !important;
+      height: 36px !important;
+      background-size: 18px 18px !important;
+      cursor: pointer !important;
     }
     .leaflet-control-layers-expanded {
-      padding: 8px 12px !important;
-      font-size: 0.74rem !important;
+      padding: 10px 14px !important;
+      font-size: 0.76rem !important;
+      max-width: calc(100vw - 28px) !important;
+      background: rgba(18, 18, 22, 0.96) !important;
+    }
+    .leaflet-control-layers-base label {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 4px 0 !important;
+      cursor: pointer !important;
     }
     .leaflet-control-zoom a {
       background: #18181b !important;
@@ -1314,7 +1359,7 @@
         <button style="background:none; border:none; color:var(--semantic-cyan); cursor:pointer; font-size:0.70rem;" onclick="applyAiRecommendation()">Áp dụng</button>
       </div>
       <div class="copilot-chat-box" id="chatStreamBox">
-        <div class="chat-bubble ai">Xin chào! Em có thể giúp thầy/anh phân tích tình trạng vận hành, vị trí xe hoặc cảnh báo tài xế ngay bây giờ.</div>
+        <div class="chat-bubble ai">Xin chào! Tôi có thể giúp gì cho bạn?</div>
       </div>
     </div>
     <div class="drawer-input-row">
@@ -1376,13 +1421,35 @@
     // Đặt mặc định là OSM Tối (Monochrome Stealth) - Hoàn toàn không dính watermark
     osmDarkLayer.addTo(map);
 
-    // Leaflet Layers Control
-    L.control.layers({
+    // Leaflet Layers Control (click-friendly on mobile touchscreens)
+    const layersControl = L.control.layers({
       'OSM Tối (Monochrome Stealth)': osmDarkLayer,
       'OpenStreetMap Chuẩn': osmStandardLayer,
       'Ảnh Vệ Tinh (Satellite)': satLayer,
       'Esri Xám Tối (Dark Gray)': esriDarkLayer
     }, null, { position: 'bottomright' }).addTo(map);
+
+    const layersContainer = layersControl.getContainer();
+    if (layersContainer) {
+      L.DomEvent.disableClickPropagation(layersContainer);
+      const toggleBtn = layersContainer.querySelector('.leaflet-control-layers-toggle');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (layersContainer.classList.contains('leaflet-control-layers-expanded')) {
+            layersControl.collapse();
+          } else {
+            layersControl.expand();
+          }
+        });
+      }
+      map.on('click', () => {
+        if (layersContainer.classList.contains('leaflet-control-layers-expanded')) {
+          layersControl.collapse();
+        }
+      });
+    }
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
@@ -2590,13 +2657,16 @@
         ...chatHistory.slice(-6),
         { role: 'user', content: question }
       ];
-      const key = getGeminiKey();
+      const userKey = localStorage.getItem(GEMINI_KEY_STORAGE);
       let answer = null;
-      if (key) {
-        try { answer = await callGemini(key, messages); } catch (e) {}
+      if (userKey && userKey.startsWith('AIza')) {
+        try { answer = await callGemini(userKey, messages); } catch (e) {}
       }
       if (!answer) {
-        try { answer = await callPollinations(messages); } catch (e) {}
+        try {
+          const pRes = await callPollinations(messages);
+          if (pRes && !pRes.startsWith('Đã nhận:')) answer = pRes;
+        } catch (e) {}
       }
       return (answer || '').trim();
     }
@@ -2604,11 +2674,11 @@
     function localAnswer(q) {
       const s = q.toLowerCase();
       const t = buildTelemetryContext().split('\n');
-      if (/gps|vệ tinh|toạ độ|tốc độ/.test(s)) return t[3] + '. ' + t[4];
+      if (/gps|vệ tinh|toạ độ|tốc độ/.test(s)) return t[3] + ' | ' + t[4];
       if (/tài xế|ngủ|ear/.test(s)) return t[2];
       if (/khách|người|chỗ/.test(s)) return t[1];
       if (/tuyến|lệch/.test(s)) return t[5];
-      return t.slice(1).join(' | ');
+      return `Trạng thái hiện tại: ${t[1]} | ${t[2]} | ${t[3]}. (Nhấn vào nhãn "Gemini 2.5 Flash" phía trên để nhập API Key nếu muốn trò chuyện AI tự do).`;
     }
 
     async function sendPrompt(q) {
