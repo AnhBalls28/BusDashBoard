@@ -635,6 +635,20 @@
       animation: pulse 1s infinite alternate;
     }
 
+    @media (min-width: 641px) {
+      body.copilot-open .deviation-toast {
+        left: calc((100vw - 380px) / 2);
+        max-width: calc(100vw - 410px);
+      }
+    }
+
+    @media (max-width: 640px) {
+      body.copilot-open .deviation-toast {
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+    }
+
     /* ==========================================================================
        GPS REPLAY FLOATING HUD BAR (Stealth Replay Console)
        ========================================================================== */
@@ -2503,7 +2517,12 @@
         earEl.innerText = `EAR ${ear.toFixed(2)} (<0.22)`;
         drowsyCounter++;
         addLog('CẢNH BÁO AN TOÀN: Tài xế có dấu hiệu nhắm mắt buồn ngủ!', 'alert');
-        pushAiMessage(`Khẩn cấp: MediaPipe phát hiện tài xế nhắm mắt quá lâu (EAR: ${ear.toFixed(2)}). Đang phát chuông cabin!`);
+        const banner = document.getElementById('deviationBanner');
+        const textEl = document.getElementById('deviationText');
+        if (banner && textEl) {
+          textEl.innerText = `CẢNH BÁO TÀI XẾ: NHẮM MẮT BUỒN NGỦ (EAR ${ear.toFixed(2)})!`;
+          banner.classList.add('show');
+        }
       } else {
         statusEl.innerText = 'Tỉnh Táo';
         statusEl.style.color = 'var(--semantic-green)';
@@ -2569,7 +2588,11 @@
 
     function toggleCopilot() {
       const drawer = document.getElementById('copilotDrawer');
-      if (drawer) drawer.classList.toggle('open');
+      if (!drawer) return;
+      const isOpen = drawer.classList.toggle('open');
+      document.body.classList.toggle('copilot-open', isOpen);
+      const btn = document.getElementById('btnToggleCopilot');
+      if (btn) btn.setAttribute('aria-pressed', String(isOpen));
     }
 
     function buildTelemetryContext() {
