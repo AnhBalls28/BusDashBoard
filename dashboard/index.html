@@ -1776,18 +1776,22 @@
       const p = route.points;
       if (p.length) {
         const line = route.closed && p.length >= 3 ? [...p, p[0]] : p;
-        const isDark = currentTheme === 'dark';
-        // Corridor buffer
-        L.polyline(line, { color: isDark ? '#71717a' : '#334155', weight: 14, opacity: isDark ? 0.15 : 0.14, interactive: false }).addTo(routeLayer);
-        // Main Route line
+        // 1. Safe corridor buffer
+        L.polyline(line, { color: '#3b82f6', weight: 16, opacity: 0.16, interactive: false }).addTo(routeLayer);
+        // 2. High-contrast white outer casing (pops on Satellite, Dark & Light maps)
+        L.polyline(line, { color: '#ffffff', weight: 6, opacity: 0.92, interactive: false }).addTo(routeLayer);
+        // 3. Transit Blue core (distinct from green on-route & red off-route trails)
         L.polyline(line, {
-          color: isDark ? '#e4e4e7' : '#0f172a', weight: 3, opacity: 0.95,
+          color: '#2563eb', weight: 3.5, opacity: 1.0,
           dashArray: drawing ? '6, 6' : null, interactive: false
         }).addTo(routeLayer);
         p.forEach((pt, i) => {
           L.circleMarker(pt, {
-            radius: i === 0 ? 5 : 3.5, color: '#09090b', weight: 2,
-            fillColor: i === 0 ? '#ffffff' : '#a1a1aa', fillOpacity: 1
+            radius: i === 0 ? 5.5 : 4,
+            color: i === 0 ? '#ffffff' : '#2563eb',
+            weight: 2,
+            fillColor: i === 0 ? '#2563eb' : '#ffffff',
+            fillOpacity: 1
           }).addTo(routeLayer);
         });
       }
