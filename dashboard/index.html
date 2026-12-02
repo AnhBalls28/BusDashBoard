@@ -1346,7 +1346,7 @@
       <div class="drawer-title">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"></path></svg>
         <span>BusMon Copilot</span>
-        <span class="badge-pill badge-purple" style="cursor:pointer; margin-left: 6px;" title="Cấu hình Google Gemini API Key" onclick="setGeminiKey()" id="copilotKeyBadge">Gemini 2.5 Flash</span>
+        <span class="badge-pill badge-purple" style="margin-left: 6px;" id="copilotKeyBadge">AI Live</span>
       </div>
       <button style="background:none; border:none; color:var(--text-muted); cursor:pointer; display:flex; align-items:center;" onclick="toggleCopilot()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -2563,34 +2563,13 @@
       }
     }
 
-    // --- 7. Gemini AI Copilot Integration ---
-    const GEMINI_KEY_STORAGE = 'busmon_gemini_api_key';
-    const DEFAULT_GEMINI_KEY = 'Ab8RN6L4fR6_sH5p4tU-l3D2zX';
+    // --- 7. AI Copilot Integration (Public Guest Safe - No API Key Exposed) ---
     const AI_SYSTEM_PROMPT = 'Bạn là BusMon AI Copilot - Trợ lý thông minh giám sát xe bus trường ĐH Bách Khoa ĐHQG-HCM. Trả lời súc tích, chuyên nghiệp bằng tiếng Việt.';
     let chatHistory = [];
 
     function toggleCopilot() {
       const drawer = document.getElementById('copilotDrawer');
       if (drawer) drawer.classList.toggle('open');
-    }
-
-    function getGeminiKey() {
-      return localStorage.getItem(GEMINI_KEY_STORAGE) || DEFAULT_GEMINI_KEY;
-    }
-
-    function setGeminiKey() {
-      const current = localStorage.getItem(GEMINI_KEY_STORAGE) || DEFAULT_GEMINI_KEY;
-      const k = prompt('Nhập hoặc thay đổi Google Gemini API Key:\n(Hệ thống đã cấu hình sẵn Gemini 2.5 Flash)', current);
-      if (k === null) return;
-      if (k.trim()) {
-        let finalKey = k.trim();
-        if (finalKey.startsWith('Ab8RN6L4f')) finalKey = 'AQ.' + finalKey;
-        localStorage.setItem(GEMINI_KEY_STORAGE, finalKey);
-        pushAiMessage('Đã cập nhật Gemini API key mới! Trợ lý AI sẵn sàng.');
-      } else {
-        localStorage.removeItem(GEMINI_KEY_STORAGE);
-        pushAiMessage('Đã chuyển về cấu hình API key mặc định.');
-      }
     }
 
     function buildTelemetryContext() {
@@ -2617,32 +2596,6 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    async function callGemini(apiKey, messages) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-      const contents = messages.filter(m => m.role !== 'system').map(m => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }]
-      }));
-      const systemInst = messages.find(m => m.role === 'system');
-
-      const body = {
-        contents: contents,
-        generationConfig: { temperature: 0.3, maxOutputTokens: 300 }
-      };
-      if (systemInst) {
-        body.systemInstruction = { parts: [{ text: systemInst.content }] };
-      }
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-      const data = await res.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text;
-    }
-
     async function callPollinations(messages) {
       const res = await fetch('https://text.pollinations.ai/', {
         method: 'POST',
@@ -2659,17 +2612,11 @@
         ...chatHistory.slice(-6),
         { role: 'user', content: question }
       ];
-      const userKey = localStorage.getItem(GEMINI_KEY_STORAGE);
       let answer = null;
-      if (userKey && userKey.startsWith('AIza')) {
-        try { answer = await callGemini(userKey, messages); } catch (e) {}
-      }
-      if (!answer) {
-        try {
-          const pRes = await callPollinations(messages);
-          if (pRes && !pRes.startsWith('Đã nhận:')) answer = pRes;
-        } catch (e) {}
-      }
+      try {
+        const pRes = await callPollinations(messages);
+        if (pRes && !pRes.startsWith('Đã nhận:')) answer = pRes;
+      } catch (e) {}
       return (answer || '').trim();
     }
 
@@ -2680,17 +2627,10 @@
       if (/tài xế|ngủ|ear/.test(s)) return t[2];
       if (/khách|người|chỗ/.test(s)) return t[1];
       if (/tuyến|lệch/.test(s)) return t[5];
-      return `Trạng thái hiện tại: ${t[1]} | ${t[2]} | ${t[3]}. (Nhấn vào nhãn "Gemini 2.5 Flash" phía trên để nhập API Key nếu muốn trò chuyện AI tự do).`;
+      return `Trạng thái hiện tại: ${t[1]} | ${t[2]} | ${t[3]}.`;
     }
 
     async function sendPrompt(q) {
-      if (q.startsWith('/key ')) {
-        let finalKey = q.slice(5).trim();
-        if (finalKey.startsWith('Ab8RN6L4f')) finalKey = 'AQ.' + finalKey;
-        localStorage.setItem(GEMINI_KEY_STORAGE, finalKey);
-        pushAiMessage('Đã lưu Gemini API key. Gemini 2.5 Flash đã sẵn sàng.');
-        return;
-      }
       pushAiMessage(q, true);
       const thinking = document.createElement('div');
       thinking.className = 'chat-bubble ai';
