@@ -19,13 +19,57 @@
 
   <style>
     /* ==========================================================================
-       OLED MONOCHROME STEALTH HUD (UI/UX Pro Max Compact Composition)
+       DAYLIGHT TRANSIT LIGHT (Default) + OLED DARK THEME ([data-theme="dark"])
        ========================================================================== */
     :root {
+      --bg-pure: #f8fafc;
+      --bg-panel: rgba(255, 255, 255, 0.90);
+      --bg-panel-elevated: #ffffff;
+      --bg-chip: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --bg-active: #0f172a;
+      --text-on-active: #ffffff;
+      --shadow-panel: 0 6px 24px rgba(15, 23, 42, 0.12);
+
+      --border-subtle: rgba(15, 23, 42, 0.10);
+      --border-medium: rgba(15, 23, 42, 0.20);
+      --border-light: rgba(15, 23, 42, 0.35);
+
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+
+      --semantic-green: #16a34a;
+      --semantic-green-bg: rgba(22, 163, 74, 0.12);
+      --semantic-red: #dc2626;
+      --semantic-red-bg: rgba(220, 38, 38, 0.10);
+      --semantic-amber: #d97706;
+      --semantic-amber-bg: rgba(217, 119, 6, 0.12);
+      --semantic-cyan: #0284c7;
+      --semantic-cyan-bg: rgba(2, 132, 199, 0.12);
+      --accent-silver: #0f172a;
+      --accent-purple: #7c3aed;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --radius-full: 9999px;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --transition: 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="dark"] {
       --bg-pure: #050507;
       --bg-panel: rgba(12, 12, 15, 0.88);
       --bg-panel-elevated: #141418;
       --bg-chip: #18181b;
+      --bg-hover: #27272a;
+      --bg-active: #27272a;
+      --text-on-active: #ffffff;
+      --shadow-panel: 0 8px 28px rgba(0, 0, 0, 0.65);
 
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-medium: rgba(255, 255, 255, 0.16);
@@ -36,7 +80,6 @@
       --text-muted: #71717a;
       --text-dim: #52525b;
 
-      /* Muted tactical semantic accents */
       --semantic-green: #22c55e;
       --semantic-green-bg: rgba(34, 197, 94, 0.12);
       --semantic-red: #ef4444;
@@ -47,15 +90,6 @@
       --semantic-cyan-bg: rgba(56, 189, 248, 0.12);
       --accent-silver: #e4e4e7;
       --accent-purple: #a855f7;
-
-      --radius-sm: 6px;
-      --radius-md: 8px;
-      --radius-lg: 10px;
-      --radius-full: 9999px;
-
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
-      --transition: 140ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     *, *::before, *::after {
@@ -103,13 +137,13 @@
       filter: invert(100%) hue-rotate(180deg) brightness(84%) contrast(106%) grayscale(48%);
     }
 
-    /* Crisp OLED Glass Surface */
+    /* Crisp Glass Surface */
     .stealth-surface {
       background: var(--bg-panel);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border-subtle);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      box-shadow: var(--shadow-panel);
     }
 
     /* ==========================================================================
@@ -1053,6 +1087,39 @@
       color: #fff !important;
     }
 
+    /* Theme-aware overrides for light & dark surfaces */
+    #map { background: var(--bg-pure) !important; }
+    .brand-badge, .vehicle-tag, .btn-stealth, .btn-micro, .drawer-input,
+    .chat-bubble.ai, .copilot-summary-card, .btn-replay-act, .btn-replay-speed,
+    .route-options-row input[type="number"] {
+      background: var(--bg-chip) !important;
+      color: var(--text-main) !important;
+    }
+    .brand-title, .drawer-title, .replay-hud-title, .popover-header { color: var(--text-main) !important; }
+    .nav-telemetry-cluster { background: var(--bg-chip) !important; }
+    .btn-stealth:hover, .btn-dock:hover, .btn-micro:hover, .btn-replay-act:hover, .btn-replay-speed:hover {
+      background: var(--bg-hover) !important;
+      color: var(--text-main) !important;
+    }
+    .btn-stealth.active, .btn-stealth.primary, .btn-dock.active, .chat-bubble.user {
+      background: var(--bg-active) !important;
+      color: var(--text-on-active) !important;
+      border-color: var(--border-medium) !important;
+    }
+    .leaflet-control-layers, .leaflet-control-zoom, .leaflet-control-zoom a {
+      background: var(--bg-panel-elevated) !important;
+      color: var(--text-main) !important;
+      border-color: var(--border-subtle) !important;
+    }
+    .leaflet-control-layers-expanded {
+      background: var(--bg-panel) !important;
+      color: var(--text-main) !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background: var(--bg-hover) !important;
+      color: var(--text-main) !important;
+    }
+
     @keyframes pulse {
       0% { transform: scale(1); }
       100% { transform: scale(1.03); }
@@ -1115,6 +1182,11 @@
       <button class="btn-stealth" id="btnToggleCopilot" aria-pressed="false" onclick="toggleCopilot()" title="Mở trợ lý AI Copilot">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"></path></svg>
         <span>Copilot</span>
+      </button>
+
+      <button class="btn-stealth" id="btnThemeToggle" onclick="toggleTheme()" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng hoặc Tối">
+        <svg id="themeIconMoon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <svg id="themeIconSun" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
       </button>
     </div>
   </header>
@@ -1434,8 +1506,40 @@
       attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ'
     });
 
-    // Đặt mặc định là OSM Tối (Monochrome Stealth) - Hoàn toàn không dính watermark
-    osmDarkLayer.addTo(map);
+    // Đặt mặc định là OpenStreetMap Chuẩn (Daylight Light Theme) - hỗ trợ chuyển Sáng/Tối
+    const THEME_STORAGE_KEY = 'busmon_theme_v1';
+    let currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+    if (currentTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      osmDarkLayer.addTo(map);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      osmStandardLayer.addTo(map);
+    }
+
+    function syncThemeIcons() {
+      const moon = document.getElementById('themeIconMoon');
+      const sun = document.getElementById('themeIconSun');
+      if (moon) moon.style.display = currentTheme === 'dark' ? 'none' : 'block';
+      if (sun) sun.style.display = currentTheme === 'dark' ? 'block' : 'none';
+    }
+    syncThemeIcons();
+
+    function toggleTheme() {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(THEME_STORAGE_KEY, currentTheme); } catch (e) {}
+      if (currentTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        if (map.hasLayer(osmStandardLayer)) map.removeLayer(osmStandardLayer);
+        if (!map.hasLayer(osmDarkLayer)) osmDarkLayer.addTo(map);
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        if (map.hasLayer(osmDarkLayer)) map.removeLayer(osmDarkLayer);
+        if (!map.hasLayer(osmStandardLayer)) osmStandardLayer.addTo(map);
+      }
+      syncThemeIcons();
+      if (typeof renderRoute === 'function') renderRoute();
+    }
 
     // Leaflet Layers Control (click-friendly on mobile touchscreens)
     const layersControl = L.control.layers({
@@ -1672,11 +1776,12 @@
       const p = route.points;
       if (p.length) {
         const line = route.closed && p.length >= 3 ? [...p, p[0]] : p;
-        // Corridor buffer in slate gray
-        L.polyline(line, { color: '#71717a', weight: 14, opacity: 0.15, interactive: false }).addTo(routeLayer);
-        // Main Route line in platinum silver
+        const isDark = currentTheme === 'dark';
+        // Corridor buffer
+        L.polyline(line, { color: isDark ? '#71717a' : '#334155', weight: 14, opacity: isDark ? 0.15 : 0.14, interactive: false }).addTo(routeLayer);
+        // Main Route line
         L.polyline(line, {
-          color: '#e4e4e7', weight: 3, opacity: 0.95,
+          color: isDark ? '#e4e4e7' : '#0f172a', weight: 3, opacity: 0.95,
           dashArray: drawing ? '6, 6' : null, interactive: false
         }).addTo(routeLayer);
         p.forEach((pt, i) => {
